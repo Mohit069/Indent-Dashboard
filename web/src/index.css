@@ -1,0 +1,120 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import 'react-day-picker/style.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-[#070a12] font-sans text-slate-200 antialiased;
+    /* The ambient field the glass panels sit on. Without something behind them,
+       backdrop-blur has nothing to blur and "glassmorphism" just looks like grey
+       cards. These washes are what the panels are actually refracting. */
+    background-image:
+      radial-gradient(900px circle at 12% -10%, rgba(56, 189, 248, 0.13), transparent 45%),
+      radial-gradient(800px circle at 92% 0%, rgba(139, 92, 246, 0.13), transparent 45%),
+      radial-gradient(1000px circle at 50% 110%, rgba(16, 185, 129, 0.08), transparent 50%);
+    background-attachment: fixed;
+  }
+
+  /* Numeric cells use tabular figures so a column of numbers doesn't jitter as it
+     refreshes every 30s — proportional digits read as cheap and make values
+     genuinely harder to compare down a column. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-white/10;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-white/20;
+  }
+}
+
+@layer components {
+  /* The one glass recipe, defined once. Every panel uses it, which is what keeps
+     the surface reading as a single material rather than a dozen slightly
+     different pieces of frosted plastic. */
+  .glass {
+    @apply rounded-2xl border border-white/10 bg-white/[0.055] backdrop-blur-xl;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.15),
+      0 18px 45px -18px rgba(0, 0, 0, 0.65);
+  }
+
+  .glass-hover {
+    @apply transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.08];
+  }
+}
+
+/* react-day-picker, restyled onto the glass surface. */
+.rdp-root {
+  --rdp-accent-color: #38bdf8;
+  --rdp-accent-background-color: rgba(56, 189, 248, 0.16);
+  --rdp-day-height: 2.25rem;
+  --rdp-day-width: 2.25rem;
+  --rdp-day_button-height: 2.25rem;
+  --rdp-day_button-width: 2.25rem;
+  --rdp-day_button-border-radius: 0.6rem;
+  --rdp-selected-border: 1px solid #38bdf8;
+  --rdp-today-color: #38bdf8;
+  --rdp-outside-opacity: 0.35;
+  --rdp-disabled-opacity: 0.28;
+  --rdp-nav_button-height: 2rem;
+  --rdp-nav_button-width: 2rem;
+  font-size: 0.875rem;
+}
+
+.rdp-day_button:hover:not([disabled]) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* A small dot under days that actually have responses — driven by the API's
+   availableDates, so it is always in step with the sheet. */
+.rdp-day.has-data:not(.rdp-selected) .rdp-day_button {
+  position: relative;
+}
+.rdp-day.has-data:not(.rdp-selected) .rdp-day_button::after {
+  content: '';
+  position: absolute;
+  bottom: 0.28rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 9999px;
+  background: #38bdf8;
+}
+
+/* Everything decorative is off for anyone who asked for less motion. The data is
+   the point; the animation never is. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
